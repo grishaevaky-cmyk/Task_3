@@ -4,8 +4,6 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
 import org.openqa.selenium.WebDriver;
 import ru.praktikum.stellarburgers.api.User;
 import ru.praktikum.stellarburgers.driver.WebDriverFactory;
@@ -14,26 +12,17 @@ import ru.praktikum.stellarburgers.pages.MainPage;
 
 /**
  * Базовый класс тестов: запускает и закрывает браузер.
- * Каждый тест выполняется в Google Chrome и в Яндекс.Браузере.
+ * Браузер задаётся при запуске: {@code mvn test -Dbrowser=yandex}, по умолчанию — Google Chrome.
  */
-@RunWith(Parameterized.class)
 public abstract class BaseTest {
 
-    @Parameterized.Parameter
-    public String browserName;
+    private static final String BROWSER_PROPERTY = "browser";
 
     protected WebDriver driver;
 
-    @Parameterized.Parameters(name = "Браузер: {0}")
-    public static Object[][] browsers() {
-        return new Object[][]{
-                {WebDriverFactory.CHROME},
-                {WebDriverFactory.YANDEX}
-        };
-    }
-
     @Before
     public void startBrowser() {
+        String browserName = System.getProperty(BROWSER_PROPERTY, WebDriverFactory.CHROME);
         Allure.parameter("Браузер", browserName);
         driver = WebDriverFactory.create(browserName);
     }
